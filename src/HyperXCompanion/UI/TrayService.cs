@@ -127,7 +127,7 @@ public sealed class TrayService : IDisposable
 
     private void OnNotificationRequested(string title, string text)
     {
-        System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => ShowBalloon(title, text));
+        ToastNotificationService.Show(title, text);
     }
 
     private void OnMicSwitched(bool isHeadset)
@@ -164,14 +164,6 @@ public sealed class TrayService : IDisposable
 
         _notifyIcon.Text = tip;
         _lastIconSig = sig;
-    }
-
-    private void ShowBalloon(string title, string text)
-    {
-        if (!_notifyIcon.Visible) return;
-        _notifyIcon.BalloonTipTitle = title;
-        _notifyIcon.BalloonTipText = text;
-        _notifyIcon.ShowBalloonTip(2500);
     }
 
     public void Dispose()

@@ -6,8 +6,8 @@ A lightweight Windows 10/11 system tray utility for the **HyperX Cloud III S Wir
 
 - **Switch microphones from the headset**: toggle Mute twice within 2s (mute/unmute or unmute/mute) or hold the Mute button (~3s) to switch between your headset microphone and a secondary microphone.
 - **Hardware mute sync**: keeps Windows default microphone mute in sync with the headset's physical Mute button.
-- **System tray icon & battery**: 32x32 dynamic tray badge showing active microphone, mute state, and battery percentage, plus a native Fluent context menu.
-- **Native Windows 11 Settings window**: configure microphones, mute/switch behavior, tray icon visibility, low-battery warnings, and Start with Windows in one place.
+- **System tray icon & battery**: 32x32 dynamic tray badge showing default microphone, mute state, and battery percentage, plus a native Fluent context menu.
+- **Native Windows 11 Settings & notifications**: configure microphones, mute/switch behavior, tray icon visibility, Windows toast notifications, low-battery warnings, and Start with Windows in one place.
 
 ## Download
 
