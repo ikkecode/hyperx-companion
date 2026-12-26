@@ -9,6 +9,15 @@ A lightweight Windows 10/11 system tray utility for the **HyperX Cloud III S Wir
 - **System tray icon & battery**: 32x32 dynamic tray badge showing active microphone, mute state, and battery percentage, plus a native Fluent context menu.
 - **Native Windows 11 Settings window**: configure microphones, mute/switch behavior, tray icon visibility, low-battery warnings, and Start with Windows in one place.
 
+## Download
+
+Grab the latest release from [GitHub Releases](https://github.com/ikkecode/hyperx-companion/releases/latest):
+
+- **`HyperXCompanion-v*-win-x64.zip`**: small (~250 KB), requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+- **`HyperXCompanion-v*-win-x64-standalone.zip`**: self-contained, no .NET runtime required.
+
+Extract `HyperXCompanion.exe` anywhere and run it. Settings are saved to `%AppData%\HyperXCompanion\settings.json`.
+
 ## Build & Publish
 
 Requires [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows:
@@ -17,8 +26,6 @@ Requires [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Win
 dotnet publish src/HyperXCompanion/HyperXCompanion.csproj -c Release -r win-x64 -o dist
 & "dist\HyperXCompanion.exe" --settings
 ```
-
-Settings are saved to `%AppData%\HyperXCompanion\settings.json`.
 
 ## Credits
 
