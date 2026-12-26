@@ -16,8 +16,8 @@ public sealed class AppSettings
 {
     public string HeadsetMicId { get; set; } = "HyperX Cloud III S Wireless";
     public string DesktopMicId { get; set; } = string.Empty;
-    public bool SwitchMicOnHold { get; set; } = true;
-    public bool SwitchMicOnDoubleClick { get; set; } = false;
+    public bool SwitchMicOnDoubleClick { get; set; } = true;
+    public bool SwitchMicOnHold { get; set; } = false;
     public bool SyncHardwareMute { get; set; } = true;
     public TrayIconMode TrayIconMode { get; set; } = TrayIconMode.Connected;
     public bool SwitchMicOnTrayClick { get; set; } = true;

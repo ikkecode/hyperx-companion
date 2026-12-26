@@ -24,7 +24,8 @@ public sealed class HeadsetController : IDisposable
     private bool? _connected;
     private int? _batteryPercent;
     private bool _desiredSidetone;
-    private bool _sidetoneSynced;
+    private bool? _lastSidetone;
+    private bool _pendingSidetoneRevert;
     private bool? _lastHwMute;
     private bool? _lastAppliedMute;
     private string? _lastSyncedHeadsetId;
@@ -68,7 +69,8 @@ public sealed class HeadsetController : IDisposable
         _hid.Close();
         lock (_sync)
         {
-            _sidetoneSynced = false;
+            _lastSidetone = null;
+            _pendingSidetoneRevert = false;
             _ignoreSidetoneUntilUtc = DateTime.MinValue;
         }
         _ignoreHwMuteUntilUtc = DateTime.MinValue;
@@ -94,7 +96,7 @@ public sealed class HeadsetController : IDisposable
         {
             next = !_desiredSidetone;
             _desiredSidetone = next;
-            _sidetoneSynced = true;
+            _pendingSidetoneRevert = true;
             _ignoreSidetoneUntilUtc = DateTime.UtcNow.AddMilliseconds(1500);
         }
 
@@ -203,7 +205,12 @@ public sealed class HeadsetController : IDisposable
         {
             _connected = targetConnected;
             _cachedHeadsetEndpointId = null;
-            _sidetoneSynced = false;
+            lock (_sync)
+            {
+                _lastSidetone = null;
+                _pendingSidetoneRevert = false;
+                _ignoreSidetoneUntilUtc = DateTime.MinValue;
+            }
             _lastMuteToggleUtc = DateTime.MinValue;
             _ignoreHwMuteUntilUtc = DateTime.MinValue;
 
@@ -226,17 +233,17 @@ public sealed class HeadsetController : IDisposable
 
         if (targetConnected)
         {
-            bool sidetoneSynced;
+            bool? lastSidetone;
             bool desiredSidetone;
             DateTime ignoreSidetoneUntilUtc;
             lock (_sync)
             {
-                sidetoneSynced = _sidetoneSynced;
+                lastSidetone = _lastSidetone;
                 desiredSidetone = _desiredSidetone;
                 ignoreSidetoneUntilUtc = _ignoreSidetoneUntilUtc;
             }
 
-            if (!sidetoneSynced)
+            if (!lastSidetone.HasValue)
             {
                 var st = _hid.GetSidetone();
                 if (st.HasValue)
@@ -244,22 +251,45 @@ public sealed class HeadsetController : IDisposable
                     lock (_sync)
                     {
                         _desiredSidetone = st.Value;
-                        _sidetoneSynced = true;
+                        _lastSidetone = st.Value;
                         desiredSidetone = st.Value;
-                        sidetoneSynced = true;
+                        lastSidetone = st.Value;
                     }
                 }
             }
 
             bool switchTriggered = false;
-            if (settings.SwitchMicOnHold && sidetoneSynced && now >= ignoreSidetoneUntilUtc)
+            if (settings.SwitchMicOnHold && lastSidetone.HasValue && now >= ignoreSidetoneUntilUtc)
             {
                 var currentSt = _hid.GetSidetone();
-                if (currentSt.HasValue && currentSt.Value != desiredSidetone)
+                if (currentSt.HasValue)
                 {
-                    _hid.SetSidetone(desiredSidetone);
-                    switchTriggered = true;
-                    _lastMuteToggleUtc = DateTime.MinValue;
+                    bool revertSidetone = false;
+                    lock (_sync)
+                    {
+                        if (DateTime.UtcNow >= _ignoreSidetoneUntilUtc)
+                        {
+                            bool pendingRevert = _pendingSidetoneRevert;
+                            _pendingSidetoneRevert = false;
+                            _lastSidetone = currentSt.Value;
+
+                            if (!pendingRevert && currentSt.Value != lastSidetone.Value)
+                            {
+                                switchTriggered = true;
+                                if (currentSt.Value != desiredSidetone)
+                                {
+                                    _pendingSidetoneRevert = true;
+                                    _ignoreSidetoneUntilUtc = now.AddMilliseconds(1000);
+                                    revertSidetone = true;
+                                }
+                            }
+                        }
+                    }
+
+                    if (revertSidetone)
+                        _hid.SetSidetone(desiredSidetone);
+                    if (switchTriggered)
+                        _lastMuteToggleUtc = DateTime.MinValue;
                 }
             }
 
@@ -268,6 +298,21 @@ public sealed class HeadsetController : IDisposable
             if (hwMute.HasValue && now >= _ignoreHwMuteUntilUtc)
             {
                 hwMuteChanged = _lastHwMute.HasValue && hwMute.Value != _lastHwMute.Value;
+                if (hwMuteChanged && !hwMute.Value)
+                {
+                    bool needsRevert;
+                    lock (_sync)
+                    {
+                        needsRevert = _lastSidetone.HasValue && _lastSidetone.Value != _desiredSidetone;
+                        if (needsRevert)
+                        {
+                            _pendingSidetoneRevert = true;
+                            _ignoreSidetoneUntilUtc = now.AddMilliseconds(1000);
+                        }
+                    }
+                    if (needsRevert)
+                        _hid.SetSidetone(desiredSidetone);
+                }
                 if (settings.SwitchMicOnDoubleClick && hwMuteChanged && !switchTriggered)
                 {
                     var delta = (now - _lastMuteToggleUtc).TotalMilliseconds;
