@@ -9,7 +9,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>HyperXCompanion</AssemblyName>
     <RootNamespace>HyperXCompanion</RootNamespace>
-    <Version>0.2.2</Version>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
     <Product>HyperX Companion</Product>
     <Description>Windows system tray utility for the HyperX Cloud III S Wireless.</Description>
     <RepositoryUrl>https://github.com/ikkecode/hyperx-companion</RepositoryUrl>
@@ -26,6 +26,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
