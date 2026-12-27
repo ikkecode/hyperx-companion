@@ -55,8 +55,31 @@
     </Window.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20">
         <StackPanel>
-            <TextBlock Text="HyperX Companion" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,2" />
-            <TextBlock x:Name="StatusSubtitle" Text="Checking headset..." Opacity="0.7" Margin="0,0,0,16" />
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="HyperX Companion" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock x:Name="VersionText" HorizontalAlignment="Right" VerticalAlignment="Bottom" FontSize="12" Opacity="0.55" Margin="0,0,0,4" />
+            </DockPanel>
+            <DockPanel Margin="0,0,0,16">
+                <TextBlock x:Name="StatusSubtitle" Text="Checking headset..." Opacity="0.7" VerticalAlignment="Center" />
+                <TextBlock x:Name="UpdateStatusText" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" Opacity="0.65" />
+            </DockPanel>
+
+            <Border x:Name="UpdateBanner" Visibility="Collapsed"
+                    BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,16"
+                    BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="UpdateBannerTitle" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Text="A new version is available on GitHub." FontSize="12" Opacity="0.7" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Download" Click="OnDownloadUpdateClick" Padding="14,6" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
 
             <Border BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"

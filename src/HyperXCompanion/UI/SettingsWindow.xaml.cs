@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -9,7 +10,9 @@ namespace HyperXCompanion.UI;
 public partial class SettingsWindow : Window
 {
     private readonly HeadsetController _controller;
+    private readonly CancellationTokenSource _cts = new();
     private IReadOnlyList<AudioCaptureDevice> _devices = [];
+    private string? _updateUrl;
     private bool _loading = true;
 
     public SettingsWindow(HeadsetController controller)
@@ -19,7 +22,13 @@ public partial class SettingsWindow : Window
 
         LoadUi();
         _controller.StateChanged += OnStateChanged;
-        Closed += (_, _) => _controller.StateChanged -= OnStateChanged;
+        Loaded += OnLoaded;
+        Closed += (_, _) =>
+        {
+            _controller.StateChanged -= OnStateChanged;
+            _cts.Cancel();
+            _cts.Dispose();
+        };
     }
 
     private void LoadUi()
@@ -51,6 +60,8 @@ public partial class SettingsWindow : Window
             }
 
             AutostartCheck.IsChecked = AutostartService.IsEnabled();
+            VersionText.Text = $"v{UpdateService.CurrentVersion}";
+            UpdateStatusText.Text = "Checking for updates...";
             ApplySnapshot(_controller.Snapshot);
         }
         finally
@@ -117,6 +128,38 @@ public partial class SettingsWindow : Window
     {
         if (_loading) return;
         AutostartService.SetEnabled(AutostartCheck.IsChecked == true);
+    }
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var update = await UpdateService.CheckForUpdateAsync(_cts.Token);
+            if (update is not null)
+            {
+                _updateUrl = update.ReleaseUrl;
+                UpdateBannerTitle.Text = $"Update available (v{update.LatestVersion})";
+                UpdateBanner.Visibility = Visibility.Visible;
+                UpdateStatusText.Text = string.Empty;
+            }
+            else
+            {
+                UpdateStatusText.Text = "Up to date";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch
+        {
+            UpdateStatusText.Text = string.Empty;
+        }
+    }
+
+    private void OnDownloadUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_updateUrl)) return;
+        Process.Start(new ProcessStartInfo(_updateUrl) { UseShellExecute = true });
     }
 
     private void OnLowBatterySliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
