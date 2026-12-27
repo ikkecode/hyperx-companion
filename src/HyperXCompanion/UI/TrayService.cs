@@ -151,15 +151,16 @@ public sealed class TrayService : IDisposable
         if (!visible) return;
 
         int? iconBattery = (settings.ShowBatteryOnIcon && snap.Connected) ? snap.BatteryPercent : null;
+        bool iconMuted = snap.IsMuted || (snap.Connected && snap.HeadsetMuted);
         string status = snap.IsMuted ? "Muted" : "Active";
         string tip = $"{snap.ActiveMicName}: {status}";
         if (tip.Length > 63) tip = tip[..60] + "...";
 
-        string sig = $"{snap.IsMuted}|{iconBattery}|{_flashGlyph}|{tip}";
+        string sig = $"{iconMuted}|{iconBattery}|{_flashGlyph}|{tip}";
         if (sig == _lastIconSig) return;
 
         Icon? old = _notifyIcon.Icon;
-        _notifyIcon.Icon = TrayIconRenderer.CreateIcon(snap.IsMuted, iconBattery, _flashGlyph);
+        _notifyIcon.Icon = TrayIconRenderer.CreateIcon(iconMuted, iconBattery, _flashGlyph);
         old?.Dispose();
 
         _notifyIcon.Text = tip;
