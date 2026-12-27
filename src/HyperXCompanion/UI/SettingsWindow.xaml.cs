@@ -35,7 +35,8 @@ public partial class SettingsWindow : Window
             SyncMuteCheck.IsChecked = s.SyncHardwareMute;
             TrayClickSwitchCheck.IsChecked = s.SwitchMicOnTrayClick;
             ShowBatteryCheck.IsChecked = s.ShowBatteryOnIcon;
-            ShowNotificationsCheck.IsChecked = s.ShowNotifications;
+            NotifyMicSwitchCheck.IsChecked = s.NotifyOnMicSwitch;
+            NotifyConnectionCheck.IsChecked = s.NotifyOnConnection;
             LowBatteryCheck.IsChecked = s.LowBatteryWarning;
             LowBatterySlider.Value = Math.Clamp(s.LowBatteryThreshold, 5, 50);
             LowBatteryValueText.Text = $"{(int)LowBatterySlider.Value}%";
@@ -149,7 +150,8 @@ public partial class SettingsWindow : Window
             TrayIconMode = trayMode,
             SwitchMicOnTrayClick = TrayClickSwitchCheck.IsChecked == true,
             ShowBatteryOnIcon = ShowBatteryCheck.IsChecked == true,
-            ShowNotifications = ShowNotificationsCheck.IsChecked == true,
+            NotifyOnMicSwitch = NotifyMicSwitchCheck.IsChecked == true,
+            NotifyOnConnection = NotifyConnectionCheck.IsChecked == true,
             LowBatteryWarning = LowBatteryCheck.IsChecked == true,
             LowBatteryThreshold = (int)LowBatterySlider.Value,
             BatteryCheckIntervalSec = current.BatteryCheckIntervalSec

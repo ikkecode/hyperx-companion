@@ -164,9 +164,10 @@
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                     Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
                 <StackPanel>
-                    <CheckBox x:Name="ShowNotificationsCheck" Content="Show notifications" Margin="0,0,0,10" Click="OnSettingChanged" />
+                    <CheckBox x:Name="NotifyMicSwitchCheck" Content="Microphone switched" Margin="0,0,0,10" Click="OnSettingChanged" />
+                    <CheckBox x:Name="NotifyConnectionCheck" Content="Headset connected / disconnected" Margin="0,0,0,10" Click="OnSettingChanged" />
                     <DockPanel>
-                        <CheckBox x:Name="LowBatteryCheck" Content="Low battery alert" VerticalAlignment="Center" Click="OnSettingChanged" />
+                        <CheckBox x:Name="LowBatteryCheck" Content="Low battery" VerticalAlignment="Center" Click="OnSettingChanged" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Slider x:Name="LowBatterySlider" Minimum="5" Maximum="50" TickFrequency="5" IsSnapToTickEnabled="True" Width="120" ValueChanged="OnLowBatterySliderChanged" />
                             <TextBlock x:Name="LowBatteryValueText" Width="36" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0" />

@@ -22,7 +22,8 @@ public sealed class AppSettings
     public TrayIconMode TrayIconMode { get; set; } = TrayIconMode.Connected;
     public bool SwitchMicOnTrayClick { get; set; } = true;
     public bool ShowBatteryOnIcon { get; set; } = true;
-    public bool ShowNotifications { get; set; } = false;
+    public bool NotifyOnMicSwitch { get; set; } = false;
+    public bool NotifyOnConnection { get; set; } = false;
     public bool LowBatteryWarning { get; set; } = false;
     public int LowBatteryThreshold { get; set; } = 20;
     public int BatteryCheckIntervalSec { get; set; } = 600;

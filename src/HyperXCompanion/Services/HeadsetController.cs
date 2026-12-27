@@ -141,7 +141,8 @@ public sealed class HeadsetController : IDisposable
         bool nowHeadset = !headsetActive;
         string msg = nowHeadset ? "Headset microphone active" : "Desktop microphone active";
         MicSwitched?.Invoke(nowHeadset);
-        Notify("HyperX Companion", msg);
+        if (Settings.NotifyOnMicSwitch)
+            NotificationRequested?.Invoke("HyperX Companion", msg);
     }
 
     public void RefreshBatteryNow()
@@ -217,8 +218,8 @@ public sealed class HeadsetController : IDisposable
             if (targetConnected)
             {
                 _nextBatteryCheckUtc = now.AddSeconds(3);
-                if (!isInitial)
-                    Notify("HyperX Companion", "Headset connected");
+                if (!isInitial && Settings.NotifyOnConnection)
+                    NotificationRequested?.Invoke("HyperX Companion", "Headset connected");
             }
             else
             {
@@ -226,8 +227,8 @@ public sealed class HeadsetController : IDisposable
                 _lastHwMute = null;
                 _lastLowBatteryAlertUtc = DateTime.MinValue;
                 UnmuteAllTracked();
-                if (!isInitial)
-                    Notify("HyperX Companion", "Headset disconnected");
+                if (!isInitial && Settings.NotifyOnConnection)
+                    NotificationRequested?.Invoke("HyperX Companion", "Headset disconnected");
             }
         }
 
@@ -441,12 +442,6 @@ public sealed class HeadsetController : IDisposable
         var devices = AudioDeviceService.GetCaptureDevices();
         _cachedHeadsetEndpointId = AudioDeviceService.FindDevice(Settings.HeadsetMicId, devices)?.Id;
         return _cachedHeadsetEndpointId;
-    }
-
-    private void Notify(string title, string message)
-    {
-        if (Settings.ShowNotifications)
-            NotificationRequested?.Invoke(title, message);
     }
 
     public void Dispose()
