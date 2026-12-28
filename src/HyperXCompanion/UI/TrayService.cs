@@ -151,7 +151,7 @@ public sealed class TrayService : IDisposable
         if (!visible) return;
 
         int? iconBattery = (settings.ShowBatteryOnIcon && snap.Connected) ? snap.BatteryPercent : null;
-        bool iconMuted = snap.IsMuted || (snap.Connected && snap.HeadsetMuted);
+        bool iconMuted = snap.Connected && snap.HeadsetMuted;
         string status = snap.IsMuted ? "Muted" : "Active";
         string tip = $"{snap.ActiveMicName}: {status}";
         if (tip.Length > 63) tip = tip[..60] + "...";
