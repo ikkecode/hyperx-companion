@@ -13,7 +13,7 @@ A lightweight Windows 10/11 system tray utility for the **HyperX Cloud III S Wir
 
 Grab the latest release from [GitHub Releases](https://github.com/ikkecode/hyperx-companion/releases/latest):
 
-- **`HyperXCompanion-v*-win-x64.zip`**: small (~250 KB), requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+- **`HyperXCompanion-v*-win-x64.zip`**: small (~130 KB), requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 - **`HyperXCompanion-v*-win-x64-standalone.zip`**: self-contained, no .NET runtime required.
 
 Extract `HyperXCompanion.exe` anywhere and run it. Settings are saved to `%AppData%\HyperXCompanion\settings.json`.
