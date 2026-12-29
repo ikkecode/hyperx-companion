@@ -33,7 +33,7 @@ public sealed class HeadsetController : IDisposable
     private DateTime _ignoreHwMuteUntilUtc = DateTime.MinValue;
     private DateTime _ignoreSidetoneUntilUtc = DateTime.MinValue;
     private DateTime _nextBatteryCheckUtc = DateTime.MinValue;
-    private DateTime _lastLowBatteryAlertUtc = DateTime.MinValue;
+    private bool _lowBatteryAlerted;
     private int _disconnectStreak;
     private string? _cachedHeadsetEndpointId;
     private IReadOnlyList<AudioCaptureDevice> _cachedDevices = [];
@@ -225,7 +225,6 @@ public sealed class HeadsetController : IDisposable
             {
                 _batteryPercent = null;
                 _lastHwMute = null;
-                _lastLowBatteryAlertUtc = DateTime.MinValue;
                 UnmuteAllTracked();
                 if (!isInitial && Settings.NotifyOnConnection)
                     NotificationRequested?.Invoke("HyperX Companion", "Headset disconnected");
@@ -345,15 +344,15 @@ public sealed class HeadsetController : IDisposable
                     _nextBatteryCheckUtc = now.AddSeconds(Math.Max(30, settings.BatteryCheckIntervalSec));
                     if (settings.LowBatteryWarning && pct.Value <= settings.LowBatteryThreshold)
                     {
-                        if ((now - _lastLowBatteryAlertUtc).TotalMinutes >= 15)
+                        if (!_lowBatteryAlerted)
                         {
-                            _lastLowBatteryAlertUtc = now;
+                            _lowBatteryAlerted = true;
                             NotificationRequested?.Invoke("HyperX Companion", $"Low battery: {pct.Value}%");
                         }
                     }
-                    else
+                    else if (!settings.LowBatteryWarning || pct.Value > settings.LowBatteryThreshold + 2)
                     {
-                        _lastLowBatteryAlertUtc = DateTime.MinValue;
+                        _lowBatteryAlerted = false;
                     }
                 }
                 else
